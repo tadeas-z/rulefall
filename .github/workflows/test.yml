@@ -29,9 +29,9 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Check the pull request with default inputs
+      - name: Check the pull request with the published action
         if: github.event_name == 'pull_request'
-        uses: ./
+        uses: tadeas-z/rulefall@3b26b34562bd7de181923725a5a78c78749bafdd
       - name: Create two local revisions with an unchanged nested rule
         id: fixture
         run: |

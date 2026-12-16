@@ -27,7 +27,13 @@ node cli.mjs demo
 npm test
 ```
 
-For use across repositories, run `npm link` once in this checkout or install a local tarball with `npm install -g /path/to/rulefall-0.1.0.tgz`. Then run these commands inside your target Git repository.
+To use Rulefall in another repository, run `npm link` once in this checkout. You can also install the [release package](https://github.com/tadeas-z/rulefall/releases/tag/v0.1.0) directly.
+
+```sh
+npm install -g https://github.com/tadeas-z/rulefall/releases/download/v0.1.0/rulefall-0.1.0.tgz
+```
+
+In the repository you want to check, replace `apps/web` with the directory where you start Codex and use a phrase from your own instructions.
 
 ```sh
 rulefall scan
@@ -78,7 +84,7 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: tadeas-z/rulefall@v0.1.0
+      - uses: tadeas-z/rulefall@3b26b34562bd7de181923725a5a78c78749bafdd
 ```
 
 For other events supply `base` explicitly. Optional inputs are `head` and `budget`. The runner needs Bash, Node 20+ and Git. For a required rule, add a separate `scan --contains` check with the CLI installed. A byte-count diff cannot catch a deletion or a same-size rewrite that displaces text.
