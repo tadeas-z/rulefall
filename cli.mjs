@@ -123,15 +123,23 @@ function main() {
       [
         demo
           ? 'Rulefall / Next.js replay · synthetic text, real byte counts'
-          : 'Rulefall / ' + changes.length + ' changed instruction sources',
+          : 'Rulefall / ' +
+            changes.length +
+            ' changed instruction source' +
+            (changes.length === 1 ? '' : 's'),
         ...changes.flatMap((x) =>
           [
-            x.file + '  (' + x.scopes.length + ' scope(s))',
+            x.file +
+              '  (' +
+              x.scopes.length +
+              (x.scopes.length === 1 ? ' scope)' : ' scopes)'),
             x.shadowed && '  Replaced ' + x.shadowed + ' with an override.',
             x.extraOmitted &&
               '  ' +
                 x.extraOmitted +
-                ' additional bytes omitted · ' +
+                (x.extraOmitted === 1
+                  ? ' additional byte omitted · '
+                  : ' additional bytes omitted · ') +
                 x.before +
                 ' → ' +
                 x.after +
@@ -139,7 +147,8 @@ function main() {
             x.kind === 'unchanged-file' &&
               '  This file did not change. Free ' +
                 x.extraOmitted +
-                ' bytes upstream to restore coverage.',
+                (x.extraOmitted === 1 ? ' byte' : ' bytes') +
+                ' upstream to restore coverage.',
             x.cause.length && '  More space used by ' + x.cause.join(', '),
             x.cutLine && '  First affected line: ' + x.cutLine,
           ].filter(Boolean),
