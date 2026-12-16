@@ -7,7 +7,7 @@ Rulefall finds the commit where a rule stopped fitting in Codex's startup contex
 For example, a [Next.js formatting change](https://github.com/vercel/next.js/commit/5de43cc0db275f11c57d0e154ae3ebd6f350c94f) added 173 bytes to the root `AGENTS.md`. Codex shares its default 32,768-byte budget across files. When launched from `test/`, it could now read only 1,632 bytes of the unchanged [test instructions](https://github.com/vercel/next.js/blob/5de43cc0db275f11c57d0e154ae3ebd6f350c94f/test/AGENTS.md#L37), down from 1,805.
 
 ```text
-test/AGENTS.md  (1 scope(s))
+test/AGENTS.md  (1 scope)
   173 additional bytes omitted · 1805 → 1632 visible bytes
   This file did not change. Free 173 bytes upstream to restore coverage.
   More space used by AGENTS.md
@@ -84,7 +84,7 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: tadeas-z/rulefall@3b26b34562bd7de181923725a5a78c78749bafdd
+      - uses: tadeas-z/rulefall@afa77dee8e94af0d2c9eefa22da3d128ce78fd2c
 ```
 
 For other events supply `base` explicitly. Optional inputs are `head` and `budget`. The runner needs Bash, Node 20+ and Git. For a required rule, add a separate `scan --contains` check with the CLI installed. A byte-count diff cannot catch a deletion or a same-size rewrite that displaces text.
