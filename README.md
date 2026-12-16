@@ -103,6 +103,28 @@ Rulefall models one trusted Git root and one launch directory using the [Codex d
 
 In a December 2026 check, the simulated instruction text matched the project portion of Codex CLI 0.177.4 output for 86 launch directories and 54 historical snapshots. In 26 comparable Next.js revision pairs, five reduced the visible test instructions. Rulefall detected all five with the same byte counts and reported no additional losses for that file. This is a targeted compatibility test on selected cases. Other versions and layouts can behave differently.
 
+## Publishing a release
+
+After the first public npm release, a maintainer needs to connect [npm Trusted Publishing](https://docs.npmjs.com/trusted-publishers/) once. In the npm package settings for `rulefall`, select **GitHub Actions** and enter these values.
+
+| npm setting | Value |
+|---|---|
+| Organization or user | `tadeas-z` |
+| Repository | `rulefall` |
+| Workflow filename | `publish.yml` |
+| Environment | `npm` |
+| Allowed actions | Enable direct `npm publish`. Leave separate dist-tag management off. |
+
+No npm access token belongs in GitHub Secrets. The `npm` environment accepts version tags beginning with `v`. Only the publish job requests a short-lived identity token.
+
+1. Bump `version` in `package.json` through a pull request. Merge after the checks pass.
+2. To rehearse, open [Publish to npm](https://github.com/tadeas-z/rulefall/actions/workflows/publish.yml), choose **Run workflow** and select `main`. Manual runs test a local archive and never publish.
+3. [Publish a GitHub Release](https://github.com/tadeas-z/rulefall/releases/new) from that commit with the matching tag, for example `v0.1.2` for `0.1.2`. Pushing a tag alone, saving a draft or publishing a prerelease won't publish to npm.
+
+The workflow tests the release on Linux and Windows, then publishes the tested archive to the public npm registry. A fresh runner waits for `latest` to match the version and integrity hash, runs `npx --yes rulefall` in a sample Git repository and checks the demo's 173-byte loss.
+
+If verification fails after publication, check npm before retrying. Re-run the original release workflow to verify an identical package again. A different archive at the same version fails the check. Fix the issue and release a new version.
+
 ## Contributing
 
 Run `npm test` before sending a change. For a mismatch, include a minimal synthetic directory tree, Codex version, launch directory, budget and expected cutoff. Please remove private prompts and repository contents. New loader behavior should have a regression test.
