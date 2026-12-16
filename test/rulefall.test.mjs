@@ -82,6 +82,19 @@ test('matrix of 1000 independent ASCII cut positions', () => {
   }
 })
 const cli = fileURLToPath(new URL('../cli.mjs', import.meta.url))
+test('bare invocation gives guidance outside a repository without masking scan errors', (t) => {
+  const cwd = mkdtempSync(join(tmpdir(), 'rulefall standalone '))
+  t.after(() => rmSync(cwd, { recursive: true, force: true }))
+  const options = {
+    cwd,
+    encoding: 'utf8',
+    env: { ...process.env, LC_ALL: 'C', GIT_CEILING_DIRECTORIES: tmpdir() },
+  }
+  const result = spawnSync(process.execPath, [cli], options)
+  assert.equal(result.status, 0)
+  assert.match(result.stdout, /npx rulefall demo/)
+  assert.equal(spawnSync(process.execPath, [cli, 'scan'], options).status, 2)
+})
 function repo(t) {
   const cwd = mkdtempSync(join(tmpdir(), 'rulefall test '))
   t.after(() => rmSync(cwd, { recursive: true, force: true }))

@@ -70,7 +70,21 @@ function main() {
   }
   if (cmd === 'demo' && Object.keys(v).some((k) => k !== 'json'))
     throw Error('Demo accepts only --json.')
-  if (cmd !== 'demo') root()
+  if (cmd !== 'demo') {
+    try {
+      root()
+    } catch (error) {
+      if (
+        process.argv.length !== 2 ||
+        !String(error.stderr).includes('not a git repository')
+      )
+        throw error
+      console.log(
+        'Run Rulefall inside a Git repository to scan its AGENTS.md files.\nTry the built-in example anywhere with npx rulefall demo.',
+      )
+      return
+    }
+  }
   const at = v.at ? resolve(v.at) : undefined
   if (cmd === 'trace') {
     const report = trace(
@@ -174,6 +188,10 @@ function main() {
       budget +
       ' bytes',
   ]
+  if (!reports.length)
+    lines.push(
+      'No AGENTS.md or AGENTS.override.md files found. Try npx rulefall demo for an example.',
+    )
   for (const r of reports) {
     lines.push(
       '  ' +

@@ -21,7 +21,12 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
       - run: npm test
-      - run: node cli.mjs demo
+      - name: Run the packaged CLI with npx
+        shell: bash
+        run: |
+          archive=$(npm pack --silent --ignore-scripts)
+          npx --yes --offline --package="./$archive" rulefall demo
+          npx --yes --offline --package="./$archive" rulefall
   action:
     runs-on: ubuntu-latest
     steps:
