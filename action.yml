@@ -1,0 +1,24 @@
+name: Rulefall
+description: Detect Codex instruction regressions between Git revisions
+inputs:
+  base:
+    description: Base commit, defaults to the pull request base
+    default: ${{ github.event.pull_request.base.sha }}
+  head:
+    description: Candidate commit, defaults to the checked-out revision
+    default: HEAD
+  budget:
+    description: Combined project instruction budget in bytes
+    default: '32768'
+runs:
+  using: composite
+  steps:
+    - name: Check instruction coverage
+      shell: bash
+      env:
+        RULEFALL_BASE: ${{ inputs.base }}
+        RULEFALL_HEAD: ${{ inputs.head }}
+        RULEFALL_BUDGET: ${{ inputs.budget }}
+      run: |
+        test -n "$RULEFALL_BASE" || { echo "A base commit is required"; exit 2; }
+        node "$GITHUB_ACTION_PATH/cli.mjs" diff --at="$RULEFALL_HEAD" --budget="$RULEFALL_BUDGET" -- "$RULEFALL_BASE"

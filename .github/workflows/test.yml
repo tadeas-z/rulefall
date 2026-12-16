@@ -1,0 +1,72 @@
+name: Test
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        node: [20, 22, 24]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm test
+      - run: node cli.mjs demo
+  action:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check the pull request with default inputs
+        if: github.event_name == 'pull_request'
+        uses: ./
+      - name: Create two local revisions with an unchanged nested rule
+        id: fixture
+        run: |
+          export GIT_INDEX_FILE="$RUNNER_TEMP/rulefall.index"
+          git config user.name "Rulefall tests"
+          git config user.email "tests@example.invalid"
+          git read-tree --empty
+          child=$(printf 'keep me' | git hash-object -w --stdin)
+          git update-index --add --cacheinfo "100644,$child,web/AGENTS.md"
+          for content in abc abcd; do
+            root=$(printf %s "$content" | git hash-object -w --stdin)
+            git update-index --add --cacheinfo "100644,$root,AGENTS.md"
+            echo "$content=$(git commit-tree "$(git write-tree)" -m fixture)" >> "$GITHUB_OUTPUT"
+          done
+      - name: Restoring the rule passes
+        uses: ./
+        with:
+          base: ${{ steps.fixture.outputs.abcd }}
+          head: ${{ steps.fixture.outputs.abc }}
+          budget: '10'
+      - name: Losing one byte must fail
+        id: loss
+        continue-on-error: true
+        uses: ./
+        with:
+          base: ${{ steps.fixture.outputs.abc }}
+          head: ${{ steps.fixture.outputs.abcd }}
+          budget: '10'
+      - name: Verify the regression exit code and diagnostic
+        env:
+          BASE: ${{ steps.fixture.outputs.abc }}
+          HEAD_SHA: ${{ steps.fixture.outputs.abcd }}
+          OUTCOME: ${{ steps.loss.outcome }}
+        run: |
+          test "$OUTCOME" = failure
+          result=$(node cli.mjs diff "$BASE" --at "$HEAD_SHA" --budget 10 --json) && exit 1 || status=$?
+          test "$status" = 1
+          jq -e 'length == 1 and .[0].file == "web/AGENTS.md" and .[0].extraOmitted == 1' <<< "$result"
